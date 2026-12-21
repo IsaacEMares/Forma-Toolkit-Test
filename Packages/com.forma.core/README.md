@@ -1,4 +1,4 @@
-# Forma Core 0.6.0
+# Forma Core 0.9.2
 
 Section 01.01 adds an Editor-only Hub. Section 01.02 adds serializable runtime records and a shared definition asset. The Hub and persistent key helpers stay in the Editor assembly. Tested editor target is Unity 6000.7.1f1. Earlier 6.x versions have not been verified.
 
@@ -11,9 +11,9 @@ Forma Toolkit Test already contains this package in Packages/com.forma.core. For
 - Open Tools → Forma → Hub. The default Windows shortcut is Ctrl+Alt+Shift+F.
 - Focus Scene and press Alt+Shift+F for the four-direction menu. Escape dismisses it.
 - Remap either action in Unity Shortcuts by searching for Forma.
-- Filter Tools or Modules by title, description or ID. Search for doors to see the Shape Cutter prerequisite.
+- Filter Tools or Modules by title, description or ID. Search for doors to find Shape Cutter.
 - Validate reads registered com.forma.* package versions and checks declared direct dependency names. The result is a snapshot. Unity Package Manager resolves versions and handles all install and removal operations.
-- Planned modules are roadmap entries. Cutters remain planned.
+- Planned modules are roadmap entries. Install com.forma.cut for the Shape Cutter wall command.
 
 ## Verification
 
@@ -71,3 +71,39 @@ For the additional isolated tests, copy only Tests~/ModifierCheck.cs into the di
 These are editor placement tools. They update position only. They do not change rotation, create joints or run a play-mode solver. Direct Unity Transform changes, rule asset edits and scripted changes outside Forma transactions require review and reapplication. Unity hierarchy changes can still move children, including locked children. The current implementation scans the affected scenes for anchor components during a profile transaction.
 
 To run anchor checks, include Tests~/AnchorCheck.cs in Assets/Editor in the disposable test project and run -executeMethod AnchorCheck.Run. It creates test objects, saves a temporary scene and deletes a test host.
+
+## 01.07 Selection and recipes
+
+1. In a saved scene, give each Geometry Profile a role in Source Record → Role Override, such as Window. Set Floor, Room and Exterior. Enable Recipe Locked to exclude a target from writes. Selection Material overrides the first shared renderer material for queries.
+2. Choose Selection and recipes → Create in the Hub and name the asset in Assets. Choose a loaded scene. Blank role and room filters match all. For second-floor exterior windows set Role to Window, enable Use Floor, set Floor to 2 and enable Exterior Only.
+3. The default command adds a Trim Frame preview. Adjust its local margin or drag a configured Modifier Stack into Record From and replace commands before the first application. Recording copies ordered commands and branches and excludes the example profile. Each recipe asset owns a distinct set of command IDs. Create a new asset for a different command sequence.
+4. Choose Dry run. Review matched profiles, locks, exclusions, conflicts and face ID changes. Select matched objects to inspect the whole set, including locks. Return to the asset to run again. Apply preview and save selection rechecks the query, adds missing stacks and applies once per eligible profile. Save the scene and project to persist the changes and snapshot. Undo restores both. A narrower query never removes earlier frames. Manual edits to recipe nodes can block replay. Rerunning an unchanged asset skips existing outputs.
+5. For face queries, drag a saved profile to Seed profile and choose a face. Loop and Ring walk the two perpendicular quad strips on the profile prism. Connected traverses full coincident world edges. Coplanar includes parallel faces on the same plane. Angle filters use the world normal and a world direction. Materials apply per profile. These are analytical profile faces. Mesh triangles and mesh editing are outside this section. Commands affect each matched profile as a whole, even if only one face matches.
+
+For recipe tests, copy Tests~/RecipeCheck.cs into Assets/Editor in the disposable test project and run -executeMethod RecipeCheck.Run. This creates and saves test assets and scenes.
+
+## 01.08 Sandbox, recovery and migration
+
+Open Tools → Forma → Sandbox and Recovery. Select saved source records and capture a copy. Choose a source copy and preview a trim margin. Compare any two copies by persistent occurrence ID. The preview writes a modifier description to an independent branch. It does not generate meshes or execute third-party scripts. The sandbox copies serialized Forma values including definition and rule values. It records material identity, shader and render queue without creating editable material or texture assets.
+
+Copies and the change log live under FormaRecovery/Branches in the project root. Format 0 to 1 extracts record revisions. Format 1 to 2 adds component revisions. Migrate a copy keeps the original and creates a separate result. These are sandbox file versions. Live Forma records remain schema 1. Do not downgrade files from future versions.
+
+Transactions with a generated file payload journal their source state before staging and record the applied state before marking success. In an interrupted operation, load the original scenes and choose Review recovery. Matching sources can be restored together in one Undo group. Save all affected scenes to close a restored journal. Missing records, unknown versions and divergent edits block automatic restoration. If the applied snapshot was never written, only a verified unchanged source can be cleared. Keep the journal and source files for manual review if verification fails.
+
+The journal covers Forma transactions with generated outputs. Other edits use Unity Undo. It does not autosave arbitrary scenes, recover unrelated unsaved work or replace project backups. Keep FormaGenerated and FormaRecovery alongside the project. The folders are retained until manually archived.
+
+### Isolated test setup
+
+Use disposable projects only. For the interruption fixture, copy Tests~/RecoveryCheck.cs into Assets/Editor. In the disposable package copy only, skip the committed marker in FormaTransaction.Commit after the applied snapshot and Undo collapse. Run RecoveryCheck.Interrupt in batch mode, restore the normal package code and launch a second editor process with RecoveryCheck.Restart. This simulates a lost completion marker, without terminating the user editor.
+
+For domain testing, copy Tests~/DomainCheck.cs into Assets/Editor and run DomainCheck.Run in batch mode without -quit. The test exits after two Play Mode cycles. For a callback count, add a log line at the start of RecoveryJournal.OnSaved in the disposable package and call Subscribe twice in its static constructor. Expect exactly one save callback between FORMA PROBE BEGIN and FORMA PROBE END.
+
+
+## 01.09 SDK and compatibility
+
+Open Tools → Forma → SDK and Compatibility to inspect registered providers, versioned actions and missing data owners. The Hub also has an SDK and compatibility card. Core keeps each provider payload opaque when the provider is missing or incompatible. Reinstall a compatible reader to inspect it again.
+
+See SDK.md for supported versions, deprecations, integration boundaries and replay examples. Samples~/FrameProvider is optional. It stores and exports a preset without generating geometry.
+
+
+

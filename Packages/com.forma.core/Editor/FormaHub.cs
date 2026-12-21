@@ -161,8 +161,14 @@ namespace Forma.Editor
                     Card(name,detail,label,call);
                     visible++;
                 }
+                if(entries.Any(e=>e.id=="com.forma.cut" && e.version!=null && !e.issue))
+                    Tool("Shape Cutter wall","Create an editable wall for doors and windows.","Create",
+                        ()=>EditorApplication.ExecuteMenuItem("Tools/Forma/Shape Cutter/Create Wall"));
                 Tool("Geometry profile","Create a 4 × 3 m editable outline with local XY handles.","Create",GeometryInspector.Create);
                 Tool("Modifier stack","Branch a selected profile into trim and collider previews.","Attach",ModifierInspector.Attach);
+                Tool("SDK and compatibility","Review providers, capabilities and preserved data.","Open",ProviderWindow.Open);
+                Tool("Sandbox and recovery","Compare source copies and review interrupted writes.","Open",SandboxWindow.Open);
+                Tool("Selection and recipes","Save a profile query and preview modifier replay.","Create",FormaRecipe.Create);
                 Tool("Anchor binding","Bind a selected attachment to a profile face, edge or socket.","Attach",AnchorInspector.Attach);
                 Tool("Review anchors","Locate missing hosts, broken bindings and moved attachments.","Review",AnchorInspector.Review);
                 Tool("Last transaction","Review the most recent committed edit in this editor session.","Review",Review);
@@ -210,6 +216,10 @@ namespace Forma.Editor
         }
     }
 }
+
+
+
+
 
 
 

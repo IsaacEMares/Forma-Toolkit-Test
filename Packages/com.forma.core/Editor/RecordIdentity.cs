@@ -81,13 +81,15 @@ namespace Forma.Editor
             }
             EditorGUILayout.Space();
             EditorGUI.BeginChangeCheck();
-            foreach(var field in new[]{"definition","roleOverride","seed","parameters","protectedFields","operations","links"})
+            foreach(var field in new[]{"definition","roleOverride","floor","room","exterior","recipeLocked","selectionMaterial","seed","parameters","protectedFields","operations","links"})
                 EditorGUILayout.PropertyField(serializedObject.FindProperty(field),true);
             if(EditorGUI.EndChangeCheck() && serializedObject.hasModifiedProperties)
             {
                 serializedObject.FindProperty("revision").intValue++;
                 serializedObject.ApplyModifiedProperties();
             }
+            foreach(var entry in record.Payloads)
+                EditorGUILayout.HelpBox(entry.providerId+"   /   format "+entry.format+"\n"+FormaSdk.Status(entry),MessageType.Info);
             foreach(var item in record.Parameters)
                 if(!record.TryRead(item.name,out _))
                 {
@@ -116,4 +118,6 @@ namespace Forma.Editor
         }
     }
 }
+
+
 

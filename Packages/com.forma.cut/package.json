@@ -1,0 +1,8 @@
+{
+  "name": "com.forma.cut",
+  "displayName": "Forma Shape Cutter",
+  "version": "0.8.0",
+  "unity": "6000.0",
+  "description": "Editable planar walls with polygonal and curved door and window openings.",
+  "dependencies": {"com.forma.core":"0.9.2","com.unity.modules.physics":"1.0.0","com.unity.modules.jsonserialize":"1.0.0"}
+}

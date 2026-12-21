@@ -70,7 +70,7 @@ namespace Forma
             int i=corners.FindIndex(p=>p.pointId==pointId);
             if(i<0) { diagnostic="Unknown point ID."; return false; }
             var record=GetComponent<FormaRecord>();
-            if(corners[i].protect || record.IsProtected(pointId) || record.IsProtected("geometry"))
+            if(record.SchemaVersion!=FormaRecord.Schema || corners[i].protect || record.IsProtected(pointId) || record.IsProtected("geometry"))
             { diagnostic="Protected point "+pointId; return false; }
             var next=new List<ProfileCorner>(corners);
             var item=next[i];
@@ -95,7 +95,7 @@ namespace Forma
 
         public bool TrySetAnchor(int index, Vector3 local)
         {
-            if(!WallFrame.Inspect(transform,out _,out _) || index<0 || index>anchors.Count ||
+            if(GetComponent<FormaRecord>().SchemaVersion!=FormaRecord.Schema || !WallFrame.Inspect(transform,out _,out _) || index<0 || index>anchors.Count ||
                 !WallFrame.Finite(local.sqrMagnitude)) return false;
             if(index==anchors.Count) anchors.Add(local); else anchors[index]=local;
             revision++;
@@ -131,5 +131,6 @@ namespace Forma
         }
     }
 }
+
 
 

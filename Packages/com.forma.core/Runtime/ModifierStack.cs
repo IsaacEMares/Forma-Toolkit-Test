@@ -16,6 +16,7 @@ namespace Forma
         public ModifierKind kind;
         public bool enabled;
         public Vector2 amount;
+        [HideInInspector] public Vector2 recipeBaseline;
         public ResultKind Output => kind==ModifierKind.TrimFrame ? ResultKind.Frame :
             kind==ModifierKind.BoxCollider ? ResultKind.Box : ResultKind.Profile;
 
@@ -32,6 +33,10 @@ namespace Forma
         }
     }
 
+#if UNITY_6000_7_OR_NEWER
+    // The editor registers its activation listener for the lifetime of the domain.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     [ExecuteAlways,DisallowMultipleComponent,RequireComponent(typeof(GeometryProfile))]
     [AddComponentMenu("Forma/Modifier Stack")]
     public sealed class ModifierStack : MonoBehaviour
@@ -78,7 +83,7 @@ namespace Forma
 
         public bool Replace(IEnumerable<Modifier> changes,int expected)
         {
-            if(expected!=revision) return false;
+            if(expected!=revision || GetComponent<FormaRecord>().SchemaVersion!=FormaRecord.Schema) return false;
             var next=changes.ToList();
             if(!Validate(next,out _) || nodes.SequenceEqual(next)) return false;
             nodes=next;
@@ -87,4 +92,7 @@ namespace Forma
         }
     }
 }
+
+
+
 

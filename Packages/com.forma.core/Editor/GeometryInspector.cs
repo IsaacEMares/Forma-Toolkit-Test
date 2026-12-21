@@ -44,6 +44,8 @@ namespace Forma.Editor
         }
         public override void OnInspectorGUI()
         {
+            if(((Component)target).GetComponent<FormaRecord>().SchemaVersion!=FormaRecord.Schema)
+            { EditorGUILayout.HelpBox("Unsupported source schema. Read-only.",MessageType.Warning); return; }
             var p=(GeometryProfile)target;
             bool valid=WallFrame.Inspect(p.transform,out var f,out string status);
             EditorGUILayout.LabelField("FORMA   /   Profile "+p.Revision,EditorStyles.boldLabel);
@@ -209,4 +211,5 @@ namespace Forma.Editor
         }
     }
 }
+
 

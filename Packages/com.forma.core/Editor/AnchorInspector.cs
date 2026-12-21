@@ -26,7 +26,7 @@ namespace Forma.Editor
         internal static void Attach()
         {
             var go=Selection.activeGameObject;
-            if(!go || EditorApplication.isPlayingOrWillChangePlaymode || !go.scene.isLoaded ||
+            if(!go || (go.TryGetComponent<FormaRecord>(out var owner) && owner.SchemaVersion!=FormaRecord.Schema) || EditorApplication.isPlayingOrWillChangePlaymode || !go.scene.isLoaded ||
                 EditorUtility.IsPersistent(go) || EditorSceneManager.IsPreviewScene(go.scene))
             {
                 EditorUtility.DisplayDialog("Forma","Select the lamp, window or other attachment in an editable scene.","OK");
@@ -52,6 +52,8 @@ namespace Forma.Editor
 
         public override void OnInspectorGUI()
         {
+            if(((Component)target).GetComponent<FormaRecord>().SchemaVersion!=FormaRecord.Schema)
+            { EditorGUILayout.HelpBox("Unsupported source schema. Read-only.",MessageType.Warning); return; }
             var a=(AnchorBinding)target;
             if(EditorApplication.isPlayingOrWillChangePlaymode || EditorUtility.IsPersistent(a) ||
                 EditorSceneManager.IsPreviewScene(a.gameObject.scene)) return;
@@ -127,4 +129,5 @@ namespace Forma.Editor
         }
     }
 }
+
 

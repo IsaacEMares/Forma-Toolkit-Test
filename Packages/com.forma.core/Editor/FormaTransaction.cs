@@ -39,6 +39,7 @@ namespace Forma.Editor
         sealed class Edit
         {
             public Component component;
+            public bool providerCommand;
             public FormaRecord owner;
             public string snapshot,ownerState;
             public Transform parent;
@@ -109,7 +110,7 @@ namespace Forma.Editor
             {
                 var c=e.component;
                 if(!c || !e.owner || EditorUtility.IsPersistent(c) || !c.gameObject.scene.isLoaded ||
-                    EditorSceneManager.IsPreviewScene(c.gameObject.scene) || e.owner.SchemaVersion!=FormaRecord.Schema ||
+                    (e.providerCommand ? !FormaSdk.CanEditSource(c.gameObject) : EditorSceneManager.IsPreviewScene(c.gameObject.scene)) || e.owner.SchemaVersion!=FormaRecord.Schema ||
                     (c.hideFlags & HideFlags.NotEditable)!=0)
                 { error="Target unavailable or read-only."; return false; }
                 if(c.transform.parent!=e.parent || !c.transform.localToWorldMatrix.Equals(e.matrix) ||
@@ -150,8 +151,15 @@ namespace Forma.Editor
             if(!Preview(out receipt,out error)) return false;
             finished=true;
             int group=-1;
+            FormaRecord[] journal=null;
             try
             {
+                if(receipt.output!=null)
+                {
+                    var records=edits.Select(e=>e.owner).Concat(followers.Select(f=>f.binding.GetComponent<FormaRecord>())).Distinct().ToArray();
+                    RecoveryJournal.Begin(Id,records);
+                    journal=records;
+                }
                 Stage(receipt);
                 Undo.IncrementCurrentGroup();
                 group=Undo.GetCurrentGroup();
@@ -172,12 +180,17 @@ namespace Forma.Editor
                     EditorSceneManager.MarkSceneDirty(e.component.gameObject.scene);
                 }
                 foreach(var follow in followers) follow.Apply();
+                if(journal!=null) RecoveryJournal.Applied(Id,journal);
                 Undo.CollapseUndoOperations(group);
+                if(journal!=null) RecoveryJournal.Finish(Id,"committed");
             }
             catch(Exception ex)
             {
                 if(group>=0) Undo.RevertAllDownToGroup(group);
                 error=ex.Message;
+                if(journal!=null)
+                    try { RecoveryJournal.Finish(Id,"rolled back"); }
+                    catch(Exception io) { error+=" Journal pending. "+io.Message; }
                 receipt=null;
                 return false;
             }
@@ -187,6 +200,8 @@ namespace Forma.Editor
         }
     }
 }
+
+
 
 
 

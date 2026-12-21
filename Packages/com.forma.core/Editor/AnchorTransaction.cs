@@ -91,6 +91,8 @@ namespace Forma.Editor
                 Edit move=null;
                 if(host) moves.TryGetValue(host,out move);
                 if(!direct && move==null && shift==Vector3.zero) return true;
+                if(a.GetComponent<FormaRecord>().SchemaVersion!=FormaRecord.Schema)
+                { issue="Unsupported anchor source. Read-only "+a.Id; return false; }
                 if(!direct && (a.Moved || spec.manual || a.Locked || !a.enabled ||
                     ((a.hideFlags|a.transform.hideFlags)&HideFlags.NotEditable)!=0))
                 {
@@ -115,4 +117,5 @@ namespace Forma.Editor
         }
     }
 }
+
 

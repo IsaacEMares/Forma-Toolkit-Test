@@ -9,6 +9,10 @@ using static Forma.Editor.ModifierEvaluation;
 namespace Forma.Editor
 {
     [InitializeOnLoad]
+#if UNITY_6000_7_OR_NEWER
+// Retain editor subscriptions across play mode. State is explicitly managed.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal static class ModifierPreview
     {
         internal sealed class State : IDisposable
@@ -115,5 +119,6 @@ namespace Forma.Editor
         }
     }
 }
+
 
 

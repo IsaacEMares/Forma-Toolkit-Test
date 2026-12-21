@@ -19,6 +19,16 @@ namespace Forma
         public List<FormaParameter> inputs = new List<FormaParameter>();
     }
 
+    // Core owns the wire representation. Provider assemblies never appear in scene data.
+    [Serializable]
+    public struct ProviderPayload
+    {
+        public string providerId;
+        public int format;
+        public string base64;
+        public byte[] Bytes()=>Convert.FromBase64String(base64);
+    }
+
     [DisallowMultipleComponent, AddComponentMenu("Forma/Source Record")]
     public sealed class FormaRecord : MonoBehaviour, ISerializationCallbackReceiver
     {
@@ -30,12 +40,24 @@ namespace Forma
         public string OutputManifest => outputManifest;
         [SerializeField] FormaDefinition definition;
         [SerializeField] string roleOverride;
+        [SerializeField] int floor;
+        [SerializeField] string room;
+        [SerializeField] bool exterior;
+        [SerializeField] bool recipeLocked;
+        [SerializeField] Material selectionMaterial;
+        public int Floor=>floor;
+        public string Room=>room;
+        public bool Exterior=>exterior;
+        public bool RecipeLocked=>recipeLocked;
+        public Material SelectionMaterial=>selectionMaterial;
         [SerializeField] int seed;
         [SerializeField] List<FormaParameter> parameters = new List<FormaParameter>();
         [SerializeField] List<string> protectedFields = new List<string>();
         [SerializeField] List<FormaOperation> operations = new List<FormaOperation>();
         // Unity remaps references inside a cloned hierarchy and preserves outside references.
         [SerializeField] List<FormaRecord> links = new List<FormaRecord>();
+        [SerializeField, HideInInspector] List<ProviderPayload> payloads=new List<ProviderPayload>();
+        public IReadOnlyList<ProviderPayload> Payloads=>payloads.AsReadOnly();
         [NonSerialized] Dictionary<string,int> index;
         [NonSerialized] string liveId;
 
@@ -104,4 +126,6 @@ namespace Forma
         void OnValidate() { index=null; }
     }
 }
+
+
 

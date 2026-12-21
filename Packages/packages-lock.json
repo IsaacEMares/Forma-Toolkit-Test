@@ -9,6 +9,16 @@
         "com.unity.modules.imgui": "1.0.0"
       }
     },
+    "com.forma.cut": {
+      "version": "file:com.forma.cut",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.forma.core": "0.9.2",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 1,

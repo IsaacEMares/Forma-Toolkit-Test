@@ -38,6 +38,7 @@ namespace Forma
         public bool Locked=>GetComponent<FormaRecord>().IsProtected("position");
         public void Store(AnchorSpec value)
         {
+            if(GetComponent<FormaRecord>().SchemaVersion!=FormaRecord.Schema) throw new InvalidOperationException("Read-only source.");
             spec=value;
             hostId=value.host.GetComponent<FormaRecord>().LocalId;
             appliedLocal=transform.localPosition;
@@ -45,3 +46,4 @@ namespace Forma
         }
     }
 }
+

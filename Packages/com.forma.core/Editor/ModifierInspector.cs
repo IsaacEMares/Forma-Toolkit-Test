@@ -20,7 +20,7 @@ namespace Forma.Editor
         internal static void Attach()
         {
             var go=Selection.activeGameObject;
-            if(!go || !go.GetComponent<GeometryProfile>() || !go.scene.IsValid() ||
+            if(!go || (go.TryGetComponent<FormaRecord>(out var owner) && owner.SchemaVersion!=FormaRecord.Schema) || !go.GetComponent<GeometryProfile>() || !go.scene.IsValid() ||
                 EditorUtility.IsPersistent(go) || EditorSceneManager.IsPreviewScene(go.scene) ||
                 EditorApplication.isPlayingOrWillChangePlaymode)
             {
@@ -31,7 +31,7 @@ namespace Forma.Editor
             if(stack) ModifierPreview.Get(stack);
             EditorGUIUtility.PingObject(go);
         }
-        static string Label(Modifier n)=>n.kind+"   "+n.id.Substring(0,Math.Min(6,n.id.Length));
+        static string Label(Modifier n)=>n.kind+"   "+n.id.Substring(Math.Max(0,n.id.Length-6));
         static string Pick(string current,IEnumerable<Modifier> options)
         {
             var profiles=options.Where(n=>n.Output==ResultKind.Profile).ToArray();
@@ -48,6 +48,8 @@ namespace Forma.Editor
         }
         public override void OnInspectorGUI()
         {
+            if(((Component)target).GetComponent<FormaRecord>().SchemaVersion!=FormaRecord.Schema)
+            { EditorGUILayout.HelpBox("Unsupported source schema. Read-only.",MessageType.Warning); return; }
             var s=(ModifierStack)target;
             if(!s.isActiveAndEnabled || EditorApplication.isPlayingOrWillChangePlaymode ||
                 EditorUtility.IsPersistent(s) || EditorSceneManager.IsPreviewScene(s.gameObject.scene))
@@ -131,4 +133,6 @@ namespace Forma.Editor
         }
     }
 }
+
+
 

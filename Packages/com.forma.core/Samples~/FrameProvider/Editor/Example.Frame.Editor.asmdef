@@ -1,0 +1,7 @@
+{
+  "name": "Example.Frame.Editor",
+  "rootNamespace": "Forma.Sample",
+  "references": ["Forma.Core", "Forma.Core.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

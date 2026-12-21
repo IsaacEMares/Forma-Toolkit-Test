@@ -9,7 +9,7 @@ namespace Forma.Editor
     public static class FormaHierarchy
     {
         static bool Editable(GameObject go) =>
-            go && go.scene.IsValid() && go.scene.isLoaded &&
+            go && (!go.TryGetComponent<FormaRecord>(out var source) || source.SchemaVersion==FormaRecord.Schema) && go.scene.IsValid() && go.scene.isLoaded &&
             !EditorApplication.isPlayingOrWillChangePlaymode &&
             !EditorSceneManager.IsPreviewScene(go.scene) &&
             !EditorUtility.IsPersistent(go) && !PrefabUtility.IsPartOfPrefabInstance(go) &&
@@ -52,3 +52,4 @@ namespace Forma.Editor
         }
     }
 }
+
