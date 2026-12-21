@@ -1,0 +1,24 @@
+.forma { background-color:#151b22; color:#edf2f6; padding-left:18px; padding-right:18px; padding-top:16px; padding-bottom:12px; }
+.bar, .footer, .nav, .card { flex-direction:row; align-items:center; flex-shrink:0; }
+.brand { font-size:23px; -unity-font-style:bold; color:#6de2c5; }
+.subtitle { color:#becdd8; font-size:17px; flex-grow:1; }
+.badge { background-color:#253943; color:#9ce9dd; border-radius:5px; padding:5px 10px; }
+.meta { color:#9baebb; margin-top:3px; margin-bottom:14px; }
+.nav { margin-bottom:10px; }
+.forma .forma-button { background-color:#303e50; color:#e9f1f8; border-width:0; border-radius:5px; padding:6px 12px; min-height:28px; margin:2px; }
+.forma .forma-button:hover { background-color:#415873; }
+.forma .forma-button:focus { border-width:1px; border-color:#92edd6; }
+.nav Button { flex-grow:1; flex-basis:0; -unity-font-style:bold; }
+.forma .selected, .forma .primary { background-color:#6de2c5; color:#10272a; -unity-font-style:bold; }
+.forma .selected:hover, .forma .primary:hover { background-color:#a0f1da; }
+.forma ToolbarSearchField { width:auto; margin:1px 2px 6px 2px; }
+.forma ScrollView { flex-grow:1; flex-basis:0; }
+.section { font-size:11px; color:#90a7bd; margin:12px 2px 7px 2px; -unity-font-style:bold; }
+.card { background-color:#202a36; margin:3px 2px; padding:12px; border-radius:7px; }
+.column { flex-grow:1; flex-shrink:1; flex-basis:0; margin-right:6px; }
+.title { color:#f4f8fc; -unity-font-style:bold; font-size:14px; white-space:normal; }
+.muted { color:#b4c4d4; white-space:normal; margin-top:4px; font-size:12px; }
+.footer { padding-top:10px; margin-top:8px; border-top-width:1px; border-top-color:#384655; }
+.status, .tag { color:#82e3c8; }
+.warn { color:#ffc97b; white-space:normal; }
+

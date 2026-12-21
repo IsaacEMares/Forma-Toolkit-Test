@@ -1,0 +1,2 @@
+{"name":"Forma.Core.Editor","rootNamespace":"Forma.Editor","references":["Forma.Core"],"includePlatforms":["Editor"],"autoReferenced":true}
+
